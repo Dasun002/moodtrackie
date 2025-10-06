@@ -30,6 +30,11 @@ class HabitsViewModel(application: Application) : AndroidViewModel(application) 
         saveHabits()
     }
 
+    fun editHabit(habit: Habit, newName: String) {
+        habit.name = newName
+        saveHabits()
+    }
+
     fun toggleHabitCompleted(habit: Habit) {
         habit.isCompleted = !habit.isCompleted
         saveHabits()
