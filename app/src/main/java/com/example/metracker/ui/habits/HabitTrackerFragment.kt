@@ -38,7 +38,10 @@ class HabitTrackerFragment : Fragment() {
                     habitAdapter.notifyItemChanged(habitIndex)
                 }
             },
-            onHabitLongClicked = { habit ->
+            onEditClicked = { habit ->
+                showEditHabitDialog(habit)
+            },
+            onDeleteClicked = { habit ->
                 showDeleteConfirmationDialog(habit)
             }
         )
@@ -67,6 +70,33 @@ class HabitTrackerFragment : Fragment() {
                 if (habitName.isNotEmpty()) {
                     viewModel.addHabit(habitName)
                     habitAdapter.notifyItemInserted(viewModel.habits.size - 1)
+                }
+            }
+            .setNegativeButton("Cancel") { dialog, which ->
+                dialog.cancel()
+            }
+
+        builder.create().show()
+    }
+
+    private fun showEditHabitDialog(habit: Habit) {
+        val builder = AlertDialog.Builder(requireContext())
+        val inflater = requireActivity().layoutInflater
+        val dialogView = inflater.inflate(R.layout.dialog_edit_habit, null)
+        val habitNameInput = dialogView.findViewById<EditText>(R.id.habit_name_input)
+        
+        habitNameInput.setText(habit.name)
+
+        builder.setView(dialogView)
+            .setTitle("Edit habit")
+            .setPositiveButton("Save") { dialog, which ->
+                val habitName = habitNameInput.text.toString()
+                if (habitName.isNotEmpty()) {
+                    viewModel.editHabit(habit, habitName)
+                    val habitIndex = viewModel.habits.indexOf(habit)
+                    if (habitIndex != -1) {
+                        habitAdapter.notifyItemChanged(habitIndex)
+                    }
                 }
             }
             .setNegativeButton("Cancel") { dialog, which ->
